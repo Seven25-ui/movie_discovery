@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SE7EN CINEMA — Movie Discovery</title>
+<meta name="description" content="Discover trending movies and find where to watch them legally.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg: #0b0c0e;
+    --bg-alt: #16181c;
+    --bg-card: #1c1f24;
+    --text: #e8e6e1;
+    --text-muted: #8a8d93;
+    --marquee: #f2b705;
+    --marquee-dim: #7a5e05;
+    --teal: #4fd1c5;
+    --curtain: #c1272d;
+    --border: #2a2d33;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', system-ui, sans-serif;
+    min-height: 100vh;
+  }
+
+  ::selection { background: var(--marquee); color: #0b0c0e; }
+
+  a { color: inherit; }
+
+  /* ---------- MARQUEE TICKER (signature element) ---------- */
+  .marquee-wrap {
+    background: linear-gradient(180deg, #000 0%, #0b0c0e 100%);
+    border-bottom: 2px solid var(--marquee-dim);
+    overflow: hidden;
+    padding: 10px 0;
+    position: relative;
+  }
+
+  .marquee-wrap::before,
+  .marquee-wrap::after {
+    content: '';
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 60px;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .marquee-wrap::before { left: 0; background: linear-gradient(90deg, #0b0c0e, transparent); }
+  .marquee-wrap::after { right: 0; background: linear-gradient(270deg, #0b0c0e, transparent); }
+
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: scroll-left 40s linear infinite;
+  }
+
+  @keyframes scroll-left {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  .marquee-item {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    color: var(--marquee);
+    padding: 0 28px;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .bulb {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--marquee);
+    box-shadow: 0 0 6px var(--marquee);
+    animation: blink 1.6s ease-in-out infinite;
+  }
+  .marquee-item:nth-child(even) .bulb { animation-delay: 0.8s; }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.25; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-track { animation: none; }
+    .bulb { animation: none; }
+  }
+
+  /* ---------- HEADER / HERO ---------- */
+  header {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 60px 24px 40px;
+  }
+
+  .brand {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5rem, 8vw, 4rem);
+    letter-spacing: 0.03em;
+    color: var(--text);
+    line-height: 1;
+  }
+  .brand span { color: var(--marquee); }
+
+  .tagline {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    margin-top: 10px;
+    max-width: 480px;
+  }
+
+  .search-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 32px;
+    max-width: 520px;
+  }
+
+  #search-input {
+    flex: 1;
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 14px 16px;
+    border-radius: 6px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s ease;
+  }
+  #search-input:focus { border-color: var(--marquee); }
+  #search-input::placeholder { color: var(--text-muted); }
+
+  #search-btn {
+    background: var(--marquee);
+    color: #0b0c0e;
+    border: none;
+    padding: 0 22px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+  #search-btn:hover { opacity: 0.85; }
+  #search-btn:focus-visible, #search-input:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+
+  /* ---------- SECTION ---------- */
+  main { max-width: 1100px; margin: 0 auto; padding: 0 24px 80px; }
+
+  .section-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+    margin: 40px 0 24px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 20px;
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.25s ease, border-color 0.25s ease;
+    position: relative;
+  }
+  .card:hover, .card:focus-within { transform: translateY(-4px); border-color: var(--marquee-dim); }
+
+  .card img {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    display: block;
+    background: var(--bg-alt);
+  }
+
+  .card-body { padding: 12px; }
+
+  .card-title {
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card-meta {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--teal);
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .loading, .empty-state {
+    color: var(--text-muted);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85rem;
+    padding: 40px 0;
+    text-align: center;
+  }
+
+  /* ---------- MODAL ---------- */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    max-width: 640px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    position: relative;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 14px; right: 14px;
+    background: rgba(0,0,0,0.5);
+    border: none;
+    color: var(--text);
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1.1rem;
+    z-index: 2;
+  }
+
+  .modal-hero { position: relative; }
+  .modal-hero img { width: 100%; display: block; max-height: 320px; object-fit: cover; }
+  .modal-hero-fade {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 80px;
+    background: linear-gradient(180deg, transparent, var(--bg-alt));
+  }
+
+  .modal-content { padding: 8px 28px 32px; }
+
+  .modal-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    letter-spacing: 0.02em;
+  }
+
+  .modal-tags {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 12px 0;
+  }
+  .tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+
+  .modal-overview {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    line-height: 1.7;
+    margin: 16px 0;
+  }
+
+  .watch-section { margin-top: 24px; }
+  .watch-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--marquee);
+    margin-bottom: 12px;
+  }
+  .provider-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .provider-chip {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px 6px 6px;
+    font-size: 0.8rem;
+  }
+  .provider-chip img { width: 28px; height: 28px; border-radius: 6px; }
+
+  .no-providers {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    font-style: italic;
+  }
+
+  footer {
+    border-top: 1px solid var(--border);
+    text-align: center;
+    padding: 32px 24px;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  footer a { color: var(--teal); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<div class="marquee-wrap">
+  <div class="marquee-track" id="marquee-track">
+    <!-- populated by JS, duplicated once for seamless loop -->
+  </div>
+</div>
+
+<header>
+  <div class="brand">SE7EN <span>CINEMA</span></div>
+  <p class="tagline">Discover what's trending and find out where to watch it — legally.</p>
+
+  <form class="search-row" id="search-form">
+    <input type="text" id="search-input" placeholder="Search a movie title…" autocomplete="off">
+    <button type="submit" id="search-btn">Search</button>
+  </form>
+</header>
+
+<main>
+  <div class="section-title" id="grid-title">Now Trending</div>
+  <div class="grid" id="movie-grid">
+    <div class="loading">Loading trending movies…</div>
+  </div>
+</main>
+
+<footer>
+  Movie data & posters provided by
+  <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">The Movie Database (TMDB)</a>.
+  This site does not host or stream any video content.
+</footer>
+
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal" id="modal">
+    <button class="modal-close" id="modal-close" aria-label="Close">✕</button>
+    <div id="modal-inner"></div>
+  </div>
+</div>
+
+<script>
+/* =====================================================
+   CONFIG — replace with your own TMDB API key
+   Get a free key at: https://www.themoviedb.org/settings/api
+   ===================================================== */
+const TMDB_API_KEY = "3455ebd9bf16f0b30d2ed31128bf933c";
+
+const IMG_BASE = "https://image.tmdb.org/t/p/w500";
+const IMG_BASE_SMALL = "https://image.tmdb.org/t/p/w92";
+const IMG_BASE_BACKDROP = "https://image.tmdb.org/t/p/w780";
+
+const grid = document.getElementById('movie-grid');
+const gridTitle = document.getElementById('grid-title');
+const marqueeTrack = document.getElementById('marquee-track');
+const searchForm = document.getElementById('search-form');
+const searchInput = document.getElementById('search-input');
+const modalOverlay = document.getElementById('modal-overlay');
+const modalInner = document.getElementById('modal-inner');
+const modalClose = document.getElementById('modal-close');
+
+async function tmdb(path, params = {}) {
+  const url = new URL(`https://api.themoviedb.org/3${path}`);
+  url.searchParams.set('api_key', TMDB_API_KEY);
+  Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`TMDB error: ${res.status}`);
+  return res.json();
+}
+
+function renderGrid(movies) {
+  if (!movies.length) {
+    grid.innerHTML = `<div class="empty-state">No results found.</div>`;
+    return;
+  }
+  grid.innerHTML = movies.map(m => `
+    <div class="card" tabindex="0" data-id="${m.id}">
+      <img src="${m.poster_path ? IMG_BASE + m.poster_path : ''}"
+           alt="${m.title} poster" loading="lazy"
+           onerror="this.style.opacity=0">
+      <div class="card-body">
+        <div class="card-title">${m.title}</div>
+        <div class="card-meta">★ ${m.vote_average ? m.vote_average.toFixed(1) : 'N/A'}</div>
+      </div>
+    </div>
+  `).join('');
+
+  grid.querySelectorAll('.card').forEach(card => {
+    card.addEventListener('click', () => openModal(card.dataset.id));
+    card.addEventListener('keypress', (e) => { if (e.key === 'Enter') openModal(card.dataset.id); });
+  });
+}
+
+function renderMarquee(movies) {
+  const items = movies.slice(0, 10).map(m =>
+    `<div class="marquee-item"><span class="bulb"></span>${m.title.toUpperCase()}</div>`
+  ).join('');
+  // duplicate for seamless scroll loop
+  marqueeTrack.innerHTML = items + items;
+}
+
+async function loadTrending() {
+  try {
+    const data = await tmdb('/trending/movie/week');
+    renderGrid(data.results);
+    renderMarquee(data.results);
+  } catch (e) {
+    grid.innerHTML = `<div class="empty-state">Couldn't load movies. Check your TMDB API key in the code.</div>`;
+  }
+}
+
+async function searchMovies(query) {
+  gridTitle.textContent = `Results for "${query}"`;
+  grid.innerHTML = `<div class="loading">Searching…</div>`;
+  try {
+    const data = await tmdb('/search/movie', { query });
+    renderGrid(data.results);
+  } catch (e) {
+    grid.innerHTML = `<div class="empty-state">Search failed. Check your TMDB API key in the code.</div>`;
+  }
+}
+
+searchForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const q = searchInput.value.trim();
+  if (q) searchMovies(q);
+  else { gridTitle.textContent = 'Now Trending'; loadTrending(); }
+});
+
+async function openModal(id) {
+  modalInner.innerHTML = `<div class="loading" style="padding:60px 0;">Loading details…</div>`;
+  modalOverlay.classList.add('open');
+
+  try {
+    const [details, providers] = await Promise.all([
+      tmdb(`/movie/${id}`),
+      tmdb(`/movie/${id}/watch/providers`)
+    ]);
+
+    const region = providers.results?.US || Object.values(providers.results || {})[0];
+    const allProviders = region
+      ? [...(region.flatrate || []), ...(region.rent || []), ...(region.buy || [])]
+      : [];
+    const uniqueProviders = Array.from(new Map(allProviders.map(p => [p.provider_id, p])).values());
+
+    const providerHtml = uniqueProviders.length
+      ? `<div class="provider-row">${uniqueProviders.map(p => `
+          <div class="provider-chip">
+            <img src="${IMG_BASE_SMALL}${p.logo_path}" alt="${p.provider_name}">
+            ${p.provider_name}
+          </div>
+        `).join('')}</div>`
+      : `<div class="no-providers">No streaming/rental info available for this title yet.</div>`;
+
+    modalInner.innerHTML = `
+      <div class="modal-hero">
+        <img src="${details.backdrop_path ? IMG_BASE_BACKDROP + details.backdrop_path : (details.poster_path ? IMG_BASE + details.poster_path : '')}" alt="">
+        <div class="modal-hero-fade"></div>
+      </div>
+      <div class="modal-content">
+        <div class="modal-title">${details.title}</div>
+        <div class="modal-tags">
+          <span class="tag">${details.release_date?.slice(0,4) || 'N/A'}</span>
+          <span class="tag">★ ${details.vote_average?.toFixed(1) || 'N/A'}</span>
+          ${(details.genres || []).slice(0,3).map(g => `<span class="tag">${g.name}</span>`).join('')}
+        </div>
+        <p class="modal-overview">${details.overview || 'No synopsis available.'}</p>
+        <div class="watch-section">
+          <div class="watch-label">Where to Watch</div>
+          ${providerHtml}
+        </div>
+      </div>
+    `;
+  } catch (e) {
+    modalInner.innerHTML = `<div class="loading" style="padding:60px 0;">Couldn't load details.</div>`;
+  }
+}
+
+modalClose.addEventListener('click', () => modalOverlay.classList.remove('open'));
+modalOverlay.addEventListener('click', (e) => {
+  if (e.target === modalOverlay) modalOverlay.classList.remove('open');
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') modalOverlay.classList.remove('open');
+});
+
+loadTrending();
+</script>
+
+</body>
+</html>
