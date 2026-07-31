@@ -56,3 +56,4 @@ Movie data, posters, and watch-provider information are provided by [TMDB](https
 ---
 
 *A front-end project exploring API integration and distinctive UI design, built entirely from a mobile device using Termux.*
+# movie_discovery
